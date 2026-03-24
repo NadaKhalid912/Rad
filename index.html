@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رَادّ - نظام المفقودات</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+ <!-- <script src="/_sdk/data_sdk.js"></script>-->
+ <!-- <script src="/_sdk/element_sdk.js"></script>-->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; }
+    
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(30, 58, 95, 0.15);
+    }
+    
+    .btn-primary {
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+    }
+    
+    .modal-overlay {
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-content {
+      animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .status-badge {
+      animation: pulse 2s infinite;
+    }
+    
+    .filter-btn.active {
+      background: #1e3a5f;
+      color: white;
+    }
+    
+    .stat-card {
+      transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+      transform: scale(1.02);
+    }
+    
+    .search-input:focus {
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.3);
+    }
+    
+    .toast {
+      animation: slideIn 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    
+    .delete-confirm {
+      animation: shake 0.5s ease;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e3a5f;
+      border-radius: 4px;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  
+ </head>
+ <body class="h-full bg-slate-50">
+
+>
+
+<div id="overlay" onclick="toggleMenu()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+<div id="sideMenu" class="fixed top-0 left-0 h-full w-72 bg-gradient-to-b from-slate-900 to-slate-800 z-50 transform -translate-x-full transition-transform duration-300 ease-out shadow-2xl border-r border-amber-400/20">
+    <div class="p-6 pt-24">
+        <h3 class="text-amber-400 text-xl font-bold mb-6 flex items-center gap-2"><span>📋</span> القائمة</h3>
+        <nav class="space-y-2">
+          
+            <button onclick="showPage('about')" class="w-full text-right px-4 py-3 rounded-lg bg-slate-800/50 hover:bg-amber-400/20 text-white hover:text-amber-400 transition-all duration-200 flex items-center gap-3">
+                <span class="text-xl">👥</span> <span class="font-medium">من نحن</span>
+            </button>
+            <button onclick="showPage('contact')" class="w-full text-right px-4 py-3 rounded-lg bg-slate-800/50 hover:bg-amber-400/20 text-white hover:text-amber-400 transition-all duration-200 flex items-center gap-3">
+                <span class="text-xl">📞</span> <span class="font-medium">تواصل معنا</span>
+            </button>
+        </nav>
+    </div>
+</div>
+
+<div id="aboutPage" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closePage('about')"></div>
+   <div class="relative bg-slate-900 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-amber-400/40 shadow-2xl transition-all duration-300 custom-scroll" id="contactContent">
+       <button onclick="closePage('about')" class="absolute top-4 left-4 text-slate-400 hover:text-amber-400 transition-colors z-10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <div class="p-8">
+            <h2 class="text-2xl font-bold text-amber-400 mb-6 flex items-center gap-2">✨ من نحن !!</h2>
+            <div class="space-y-6 text-slate-300 leading-relaxed">
+                <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-700 text-right">
+                    <p class="text-lg">مرحبًا بكم في منصتنا 💛</p>
+                    <p class="mt-3">نحن منصة إلكترونية مجتمعية تهدف إلى مساعدة أهالي شبين الكوم في العثور على المفقودات وإعادتها لأصحابها بطريقة سهلة وآمنة.</p>
+                </div>
+               <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-700 text-right">
+    <p class="text-amber-400 font-bold mb-3">🎯 هدفنا</p>
+    
+    <div class="text-slate-300 font-normal leading-relaxed space-y-4">
+        <p>
+            هو تسهيل عملية البحث، وتقليل الوقت والجهد وتقليل البحث في الكثير من الجروبات مع عدم الوصول الي نتيجه، وتعزيز روح التعاون بين أفراد المجتمع.
+            <br>
+            <span class="text-amber-400/90 font-semibold">"معًا نُعيد المفقودات لأصحابها 💛"</span>
+        </p>
+
+        <div class="pt-2">
+            <p class="text-white font-medium mb-2">✨ تم إنشاء هذا الموقع ليكون حلًا رقميًا منظمًا يتيح للمستخدمين:</p>
+            <ul class="space-y-1 pr-2">
+                <li class="flex items-center gap-2">
+                    <span class="text-amber-400 text-xs">●</span>
+                    <span>نشر بلاغ عن شيء مفقود</span>
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="text-amber-400 text-xs">●</span>
+                    <span>إضافة بلاغ عن شيء تم العثور عليه</span>
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="text-amber-400 text-xs">●</span>
+                    <span>التواصل بسرعة لاسترجاع المقتنيات</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-800/50 rounded-xl p-5 border border-amber-400/20 text-right">
+    <p class="text-amber-400 font-semibold mb-3">⭐ ما الذي يميزنا عن الجروبات؟</p>
+    <div class="text-slate-300 space-y-3">
+        <p class="text-sm border-b border-slate-700 pb-2">على عكس الجروبات العشوائية، نوفر منصة مخصصة ومنظمة لبلاغات المفقودات داخل شبين الكوم، حيث يمكن:</p>
+        
+        <ul class="space-y-2 text-sm">
+            <li class="flex items-start gap-2">
+                <span class="text-amber-400">●</span>
+                <span>تصفح البلاغات حسب تصنيف المفقود (إلكترونيات – أوراق – أشخاص – أخرى).</span>
+            </li>
+            <li class="flex items-start gap-2">
+                <span class="text-amber-400">●</span>
+                <span>معرفة حالة البلاغ بوضوح (مفقود / تم العثور عليه).</span>
+            </li>
+            <li class="flex items-start gap-2">
+                <span class="text-amber-400">●</span>
+                <span>الوصول السريع للمحتوى دون التمرير بين منشورات غير متعلقة.</span>
+            </li>
+        </ul>
+
+        <p class="pt-2 text-sm italic font-medium text-amber-200/80 border-t border-slate-700">
+            لسنا بديلاً عن الجروبات… بل نحن الحل المنظم الذي يجعل البحث أسرع، أوضح، وأكثر فاعلية 💛
+        </p>
+    </div>
+</div>
+                <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-700 text-right">
+                    <p class="text-amber-400 font-semibold mb-3">👩‍💻 فريق العمل</p>
+                    <p>تم انشاء هذا الموقع كمشروع تخرج بقسم <strong class="text-white">(المكتبات والمعلومات)</strong>بكليه الأداب جامعة المنوفية </p>
+                    <div class="mt-4 pt-4 border-t border-slate-700">
+                        <p class="text-amber-400 font-semibold mb-3">👥 أعضاء الفريق</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2"><span class="text-amber-400">🔹</span> Nada Khalid Elwaraky</li>
+                            <li class="flex items-center gap-2"><span class="text-amber-400">🔹</span> Menna Rajab Mohamad</li>
+                            <li class="flex items-center gap-2"><span class="text-amber-400">🔹</span> Maha Wael Mekki</li>
+                            <li class="flex items-center gap-2"><span class="text-amber-400">🔹</span> Asmaa Mohamed Shaheen</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="contactPage" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closePage('contact')"></div>
+    
+   <div class="relative bg-slate-900 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-amber-400/40 shadow-2xl transition-all duration-300 custom-scroll" id="contactContent" style="scrollbar-width: none; -ms-overflow-style: none;">    
+        <button onclick="closePage('contact')" class="absolute top-4 left-4 text-amber-400/60 hover:text-white bg-slate-800 rounded-full p-1.5 transition-colors z-10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+
+        <div class="p-8 text-right">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-amber-400/90 mb-2 flex items-center justify-center gap-2">📞 تواصل معنا</h2>
+                <p class="text-slate-400 text-sm">يسعدنا استقبال رسائلكم واستفساراتكم</p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); alert('تم استلام رسالتك بنجاح'); closePage('contact');" class="space-y-6 mb-10">
+                <div>
+                    <input type="text" required placeholder="أدخل اسمك" class="w-full px-5 py-3.5 bg-slate-800/40 border border-slate-700 rounded-xl text-white outline-none focus:border-amber-400 transition-all placeholder:text-slate-500 text-lg">
+                </div>
+                
+                <div>
+                    <input type="email" placeholder="example@email.com" class="w-full px-5 py-3.5 bg-slate-800/40 border border-slate-700 rounded-xl text-white outline-none focus:border-amber-400 transition-all placeholder:text-slate-500 text-lg">
+                </div>
+                
+                <div>
+                    <textarea required rows="4" placeholder="اكتب رسالتك هنا..." class="w-full px-5 py-3.5 bg-slate-800/40 border border-slate-700 rounded-xl text-white outline-none focus:border-amber-400 resize-none transition-all placeholder:text-slate-500 text-lg"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold rounded-xl transition-all shadow-lg text-xl flex items-center justify-center gap-2">إرسال الرسالة</button>
+            </form>
+
+            <div class="my-10 border-t border-slate-800"></div>
+
+            <div class="text-center">
+                <p class="text-slate-300 mb-6 flex items-center justify-center gap-2 text-xl font-bold">📱 طرق التواصل المباشر</p>
+                
+                <div class="space-y-4 max-w-sm mx-auto">
+                    <a href="https://facebook.com/rad.lost" target="_blank" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-extrabold flex items-center justify-center gap-3 transition-all text-xl shadow-md border border-white/5">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        فيسبوك
+                    </a>
+
+                    <a href="mailto:rad.system.eg@gmail.com" class="w-full py-4 bg-slate-800/40 hover:bg-slate-700 text-amber-400 rounded-xl font-extrabold flex items-center justify-center gap-3 transition-all text-xl shadow-md border border-slate-700">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        البريد الإلكتروني
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* كود بسيط عشان شكل سهم السكرول يبقى شيك ولايق على التصميم */
+.custom-scroll::-webkit-scrollbar { width: 6px; }
+.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+.custom-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+.custom-scroll::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+</style>
+
+
+  <div id="app" class="h-full w-full overflow-auto"><!-- Header -->
+   <header class="bg-gradient-to-l from-slate-900 via-slate-800 to-slate-900 text-white relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+     <div class="absolute top-0 left-0 w-64 h-64 bg-amber-400 rounded-full blur-3xl"></div>
+     <div class="absolute bottom-0 right-0 w-96 h-96 bg-blue-400 rounded-full blur-3xl"></div>
+    </div><!-- Top Bar -->
+    <div class="bg-amber-500 py-2 relative z-10">
+     <div class="container mx-auto px-4 text-center">
+      <p id="slogan" class="text-slate-900 font-bold text-sm md:text-base">كل مفقود له أمل في العوده🤝</p>
+      <button id="menuBtn" onclick="toggleMenu()" class="absolute top-0.5 left-4 z-50 p-2 bg-slate-800/80 backdrop-blur-sm rounded-lg border border-amber-400/30 hover:bg-slate-700 transition-all duration-300">
+    <div class="w-5 h-4 flex flex-col justify-between">
+        <span id="line1" class="w-full h-0.5 bg-amber-400 rounded transition-all duration-300"></span>
+        <span id="line2" class="w-full h-0.5 bg-amber-400 rounded transition-all duration-300"></span>
+        <span id="line3" class="w-full h-0.5 bg-amber-400 rounded transition-all duration-300"></span>
+    </div>
+</button>
+     </div>
+    </div><!-- Main Header -->
+    <div class="container mx-auto px-4 py-8 relative z-10">
+     <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-right flex flex-col md:flex-row items-center gap-4">
+       <div id="logo-container" class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur border-2 border-white/20 flex items-center justify-center flex-shrink-0">
+       <img src="logo4.jpg.jpeg" alt="رَادّ" class="w-full h-full object-contain p-1 rounded-2xl">
+       </div>
+       <div>
+        <h1 id="site-title" class="text-4xl md:text-4xl font-extrabold mb-2 bg-gradient-to-l from-amber-400 to-amber-200 bg-clip-text text-transparent">​عودة | 3awda</h1>
+        <p id="site-subtitle" class="text-slate-300 text-lg md:text-xl">نظام المفقودات</p>
+       </div>
+      </div><button id="add-report-btn" class="btn-primary bg-amber-500 hover:bg-amber-400 text-slate-900 px-8 py-4 rounded-xl font-bold text-lg flex items-center gap-3 shadow-lg">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+       </svg> إضافة بلاغ جديد </button>
+
+       
+     </div><!-- Search Bar -->
+     <div class="mt-8 max-w-2xl mx-auto">
+      <div class="relative"><input type="text" id="search-input" placeholder="ابحث بالاسم أو المكان أو التصنيف..." class="search-input w-full py-4 px-6 pr-14 rounded-2xl bg-white/10 backdrop-blur border-2 border-white/20 text-white placeholder-slate-300 focus:outline-none focus:border-amber-400 transition-all">
+       <svg class="w-6 h-6 absolute left-5 top-1/2 -translate-y-1/2 text-slate-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+       </svg>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="container mx-auto px-4 py-8"><!-- Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+     <div class="stat-card bg-white rounded-2xl p-6 shadow-lg border-r-4 border-slate-800">
+      <div class="flex items-center gap-4">
+       <div class="w-14 h-14 bg-slate-100 rounded-xl flex items-center justify-center">
+        <svg class="w-7 h-7 text-slate-800" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+       </div>
+       <div>
+        <p class="text-slate-500 text-sm">إجمالي البلاغات</p>
+        <p id="total-count" class="text-3xl font-bold text-slate-800">0</p>
+       </div>
+      </div>
+     </div>
+     <div class="stat-card bg-white rounded-2xl p-6 shadow-lg border-r-4 border-red-500">
+      <div class="flex items-center gap-4">
+       <div class="w-14 h-14 bg-red-50 rounded-xl flex items-center justify-center">
+        <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+       </div>
+       <div>
+        <p class="text-slate-500 text-sm">مفقود</p>
+        <p id="lost-count" class="text-3xl font-bold text-red-500">0</p>
+       </div>
+      </div>
+     </div>
+
+     <div class="stat-card bg-white rounded-2xl p-6 shadow-lg border-r-4 border-emerald-500">
+      <div class="flex items-center gap-4">
+       <div class="w-14 h-14 bg-emerald-50 rounded-xl flex items-center justify-center">
+        <svg class="w-7 h-7 text-emerald-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+       </div>
+       <div>
+        <p class="text-slate-500 text-sm">تم العثور عليه</p>
+        <p id="found-count" class="text-3xl font-bold text-emerald-500">0</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Filters -->
+    <div class="bg-white rounded-2xl p-4 shadow-lg mb-8">
+     <div class="flex flex-wrap gap-3 items-center"><span class="text-slate-600 font-semibold ml-2">الفلترة:</span>
+      <div class="flex flex-wrap gap-2"><button data-filter="all" class="filter-btn active px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium transition-all hover:bg-slate-800 hover:text-white"> الكل </button> <button data-filter="lost" class="filter-btn px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium transition-all hover:bg-slate-800 hover:text-white"> مفقود </button> <button data-filter="found" class="filter-btn px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium transition-all hover:bg-slate-800 hover:text-white"> تم العثور عليه </button>
+      </div>
+      <div class="h-6 w-px bg-slate-300 mx-2 hidden md:block"></div>
+      <div class="flex flex-wrap gap-2"><button data-category="all" class="category-btn active px-4 py-2 rounded-lg bg-amber-100 text-amber-800 font-medium transition-all hover:bg-amber-500 hover:text-white"> كل التصنيفات </button> <button data-category="أشخاص" class="category-btn px-4 py-2 rounded-lg bg-amber-100 text-amber-800 font-medium transition-all hover:bg-amber-500 hover:text-white"> 👤 أشخاص </button> <button data-category="إلكترونيات" class="category-btn px-4 py-2 rounded-lg bg-amber-100 text-amber-800 font-medium transition-all hover:bg-amber-500 hover:text-white"> 📱 إلكترونيات </button> <button data-category="أوراق" class="category-btn px-4 py-2 rounded-lg bg-amber-100 text-amber-800 font-medium transition-all hover:bg-amber-500 hover:text-white"> 📄 أوراق </button> <button data-category="أخرى" class="category-btn px-4 py-2 rounded-lg bg-amber-100 text-amber-800 font-medium transition-all hover:bg-amber-500 hover:text-white"> 📦 أخرى </button>
+      </div>
+     </div>
+    </div><!-- Reports Grid -->
+    <div id="reports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Cards will be inserted here -->
+    </div><!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16">
+     <div class="w-32 h-32 mx-auto mb-6 bg-slate-100 rounded-full flex items-center justify-center">
+      <svg class="w-16 h-16 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+     </div>
+     <h3 class="text-2xl font-bold text-slate-700 mb-2">لا توجد بلاغات</h3>
+     <p class="text-slate-500 mb-6">ابدأ بإضافة أول بلاغ الآن</p><button id="empty-add-btn" class="btn-primary bg-amber-500 hover:bg-amber-400 text-slate-900 px-6 py-3 rounded-xl font-bold"> إضافة بلاغ جديد </button>
+    </div><!-- No Results -->
+    <div id="no-results" class="hidden text-center py-16">
+     <div class="w-32 h-32 mx-auto mb-6 bg-slate-100 rounded-full flex items-center justify-center">
+      <svg class="w-16 h-16 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+     </div>
+     <h3 class="text-2xl font-bold text-slate-700 mb-2">لا توجد نتائج</h3>
+     <p class="text-slate-500">جرب البحث بكلمات أخرى</p>
+    </div>
+   </main><!-- Mission Section -->
+   <section class="bg-gradient-to-l from-slate-800 via-slate-900 to-slate-800 text-white py-16 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5">
+     <div class="absolute top-1/2 left-1/4 w-96 h-96 bg-amber-400 rounded-full blur-3xl"></div>
+    </div>
+    <div class="container mx-auto px-4 relative z-10">
+     <div class="max-w-2xl mx-auto text-center">
+      <h2 class="text-3xl md:text-4xl font-bold mb-8 bg-gradient-to-l from-amber-400 to-amber-200 bg-clip-text text-transparent">رسالتنا</h2>
+      <div class="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-8 mb-8">
+       <p class="text-slate-300 text-lg leading-relaxed mb-6 italic">قال الله تعالى:</p>
+       <p class="text-2xl md:text-3xl font-bold text-amber-300 mb-4 leading-relaxed">"إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا"</p>
+       <p class="text-slate-400 text-sm">– سورة النساء، آية 58</p>
+      </div>
+      <div class="bg-white/5 backdrop-blur border border-amber-400/20 rounded-2xl p-8">
+       <p class="text-lg text-slate-200 leading-relaxed">نؤمن في <span class="font-bold text-amber-400">رَادّ</span> أن رد الأمانة <span class="font-semibold">مسؤولية إنسانية</span> قبل أن تكون واجبًا. 💛</p>
+       <p class="text-slate-400 text-sm mt-6">موقعنا مكرس لمساعدتك في الوصول لما فقدت والعثور على ما يحتاج إليه الآخرون، بإنسانية وتكاتف.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="bg-slate-900 text-white py-8 mt-auto">
+    <div class="container mx-auto px-4 text-center">
+     <p class="text-amber-400 font-bold text-xl mb-2">رَادّ</p>
+     <p class="text-slate-400">نظام المفقودات - احنا معاك هنوصلها</p>
+     <p class="text-slate-500 text-sm mt-4">جميع حقوق النشر محفوظه © 2026 | رَادّ  </p>
+    </div>
+   </footer>
+  </div><!-- Modal -->
+  <div id="modal" class="hidden fixed inset-0 z-50">
+   <div class="modal-overlay absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+   <div class="relative h-full flex items-center justify-center p-4">
+    <div class="modal-content bg-white rounded-3xl w-full max-w-2xl max-h-[90%] overflow-auto shadow-2xl"><!-- Modal Header -->
+     <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+      <h2 id="modal-title" class="text-2xl font-bold text-slate-800">إضافة بلاغ جديد</h2><button id="close-modal" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors">
+       <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div><!-- Modal Body -->
+     <form id="report-form" class="p-6 space-y-6"><input type="hidden" id="report-id"> <!-- Image Upload -->
+      <div class="text-center">
+       <div id="image-preview" class="w-32 h-32 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center mb-4 overflow-hidden border-2 border-dashed border-slate-300">
+        <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+       </div><label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg><span>رفع صورة</span> <input type="file" id="image-input" accept="image/*" class="hidden"> </label>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><!-- Name -->
+       <div><label class="block text-slate-700 font-medium mb-2">اسم المفقود *</label> <input type="text" id="item-name" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors" placeholder="مثال: هاتف آيفون 15">
+       </div><!-- Category -->
+       <div><label class="block text-slate-700 font-medium mb-2">التصنيف *</label> <select id="item-category" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors bg-white"> <option value="">اختر التصنيف</option> <option value="أشخاص">👤 أشخاص</option> <option value="إلكترونيات">📱 إلكترونيات</option> <option value="أوراق">📄 أوراق</option> <option value="أخرى">📦 أخرى</option> </select>
+       </div><!-- Location -->
+       <div><label class="block text-slate-700 font-medium mb-2">مكان الفقد *</label> <input type="text" id="item-location" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors" placeholder="مثال: شارع الجلاء - شبين الكوم">
+       </div><!-- Date -->
+       <div><label class="block text-slate-700 font-medium mb-2">تاريخ الفقد *</label> <input type="date" id="item-date" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors">
+       </div>
+      </div><!-- Description -->
+      <div><label class="block text-slate-700 font-medium mb-2">وصف تفصيلي</label> <textarea id="item-description" rows="3" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors resize-none" placeholder="أضف وصفاً تفصيلياً يساعد في التعرف على المفقود..."></textarea>
+      </div><!-- Status -->
+      <div><label class="block text-slate-700 font-medium mb-2">حالة البلاغ *</label>
+       <div class="flex gap-4"><label class="flex-1 cursor-pointer"> <input type="radio" name="status" value="lost" class="hidden peer" checked>
+         <div class="peer-checked:bg-red-500 peer-checked:text-white peer-checked:border-red-500 p-4 rounded-xl border-2 border-slate-200 text-center transition-all"><span class="text-2xl block mb-1">🔴</span> <span class="font-medium">مفقود</span>
+         </div></label> <label class="flex-1 cursor-pointer"> <input type="radio" name="status" value="found" class="hidden peer">
+         <div class="peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 p-4 rounded-xl border-2 border-slate-200 text-center transition-all"><span class="text-2xl block mb-1">🟢</span> <span class="font-medium">تم العثور عليه</span>
+         </div></label>
+       </div>
+      </div>
+      <hr class="border-slate-200">
+      <h3 class="text-lg font-bold text-slate-800">بيانات التواصل</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><!-- Contact Name -->
+       <div><label class="block text-slate-700 font-medium mb-2">الاسم *</label> <input type="text" id="contact-name" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors" placeholder="اسمك الكامل">
+       </div><!-- Phone -->
+       <div><label class="block text-slate-700 font-medium mb-2">رقم الهاتف *</label> <input type="tel" id="contact-phone" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors" placeholder="01xxxxxxxxx">
+       </div><!-- Email -->
+       <div class="md:col-span-2"><label class="block text-slate-700 font-medium mb-2">البريد الإلكتروني</label> <input type="email" id="contact-email" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none transition-colors" placeholder="example@email.com">
+       </div>
+      </div><!-- Submit Button --> <button type="submit" id="submit-btn" class="w-full btn-primary bg-amber-500 hover:bg-amber-400 text-slate-900 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2"> <span id="submit-text">إضافة البلاغ</span>
+       <svg id="submit-spinner" class="hidden w-6 h-6 animate-spin" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+       </svg></button>
+     </form>
+    </div>
+   </div>
+  </div><!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 left-4 z-50 space-y-2"></div><!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50">
+   <div class="modal-overlay absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+   <div class="relative h-full flex items-center justify-center p-4">
+    <div class="modal-content delete-confirm bg-white rounded-2xl w-full max-w-md p-6 text-center">
+     <div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+      <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+      </svg>
+     </div>
+     <h3 class="text-xl font-bold text-slate-800 mb-2">تأكيد الحذف</h3>
+     <p class="text-slate-600 mb-6">هل أنت متأكد من حذف هذا البلاغ؟ لا يمكن التراجع عن هذا الإجراء.</p>
+     <div class="flex gap-3"><button id="cancel-delete" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors"> إلغاء </button> <button id="confirm-delete" class="flex-1 py-3 rounded-xl bg-red-500 text-white font-medium hover:bg-red-600 transition-colors flex items-center justify-center gap-2"> <span>حذف</span>
+       <svg id="delete-spinner" class="hidden w-5 h-5 animate-spin" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+       </svg></button>
+     </div>
+    </div>
+   </div>
+  </div>
+  
+  <script>
+    // App State
+    let reports = [];
+    let currentFilter = 'all';
+    let currentCategory = 'all';
+    let searchQuery = '';
+    let editingReport = null;
+    let deletingReport = null;
+    let imageData = '';
+
+    // Default Config
+    const defaultConfig = {
+      site_title: 'رَادّ',
+      site_subtitle: 'نظام المفقودات',
+      site_slogan: 'احنا معاك هنوصلها 🤝',
+      background_color: '#f8fafc',
+      primary_color: '#1e3a5f',
+      accent_color: '#d4af37',
+      text_color: '#334155',
+      card_color: '#ffffff'
+    };
+
+    // Category Icons
+    const categoryIcons = {
+      'أشخاص': '👤',
+      'إلكترونيات': '📱',
+      'أوراق': '📄',
+      'أخرى': '📦'
+    };
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          document.getElementById('site-title').textContent = config.site_title || defaultConfig.site_title;
+          document.getElementById('site-subtitle').textContent = config.site_subtitle || defaultConfig.site_subtitle;
+          document.getElementById('slogan').textContent = config.site_slogan || defaultConfig.site_slogan;
+          
+          document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.card_color || defaultConfig.card_color,
+              set: (v) => { config.card_color = v; window.elementSdk.setConfig({ card_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['site_title', config.site_title || defaultConfig.site_title],
+          ['site_subtitle', config.site_subtitle || defaultConfig.site_subtitle],
+          ['site_slogan', config.site_slogan || defaultConfig.site_slogan]
+        ])
+      });
+    }
+
+    // Data Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        reports = data;
+        updateStats();
+        renderReports();
+      }
+    };
+
+        
+// --- نظام الحفظ الجديد (LocalStorage) ---
+function initLocalData() {
+  const savedReports = localStorage.getItem('rad_reports');
+  if (savedReports) {
+    reports = JSON.parse(savedReports);
+    if (typeof updateStats === 'function') updateStats();
+    if (typeof renderReports === 'function') renderReports();
+  }
+}
+initLocalData();
+    // Toast Notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast px-6 py-4 rounded-xl shadow-lg flex items-center gap-3 ${
+        type === 'success' ? 'bg-emerald-500' : 'bg-red-500'
+      } text-white`;
+      toast.innerHTML = `
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          ${type === 'success' 
+            ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+            : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'}
+        </svg>
+        <span class="font-medium">${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Update Statistics
+    function updateStats() {
+      const total = reports.length;
+      const lost = reports.filter(r => r.status === 'lost').length;
+      const found = reports.filter(r => r.status === 'found').length;
+      
+      document.getElementById('total-count').textContent = total;
+      document.getElementById('lost-count').textContent = lost;
+      document.getElementById('found-count').textContent = found;
+    }
+
+    // Filter Reports (المطور لضمان الاستجابة)
+    function getFilteredReports() {
+      return reports.filter(report => {
+        const matchesStatus = currentFilter === 'all' || report.status === currentFilter;
+        const matchesCategory = currentCategory === 'all' || report.category === currentCategory;
+        
+        // تحويل نص البحث لصغير لضمان المطابقة
+        const s = searchQuery.toLowerCase();
+        
+        // البحث الذكي: يفحص وجود القيمة أولاً لمنع تعطل الكود
+        const matchesSearch = searchQuery === '' || 
+          (report.name && report.name.toLowerCase().includes(s)) ||
+          (report.location && report.location.toLowerCase().includes(s)) ||
+          (report.description && report.description.toLowerCase().includes(s)) ||
+          (report.category && report.category.toLowerCase().includes(s)) ||
+          (report.contactPhone && report.contactPhone.includes(s));
+        
+        return matchesStatus && matchesCategory && matchesSearch;
+      });
+    }
+
+    // Render Reports
+    function renderReports() {
+      const grid = document.getElementById('reports-grid');
+      const emptyState = document.getElementById('empty-state');
+      const noResults = document.getElementById('no-results');
+      
+      const filtered = getFilteredReports();
+      
+      if (reports.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        noResults.classList.add('hidden');
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        noResults.classList.remove('hidden');
+        return;
+      }
+      
+      noResults.classList.add('hidden');
+      
+      grid.innerHTML = filtered.map(report => `
+        <div class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden" data-id="${report.__backendId}">
+          <!-- Image -->
+          <div class="h-48 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center relative overflow-hidden">
+            ${report.imageData 
+              ? `<img src="${report.imageData}" alt="${report.name}" class="w-full h-full object-cover">`
+              : `<span class="text-6xl">${categoryIcons[report.category] || '📦'}</span>`
+            }
+            <div class="absolute top-3 left-3">
+              <span class="status-badge px-3 py-1 rounded-full text-xs font-bold ${
+                report.status === 'lost' 
+                  ? 'bg-red-500 text-white' 
+                  : 'bg-emerald-500 text-white'
+              }">
+                ${report.status === 'lost' ? '🔴 مفقود' : '🟢 تم العثور عليه'}
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-slate-700">
+                ${categoryIcons[report.category]} ${report.category}
+              </span>
+            </div>
+          </div>
+          
+          <!-- Content -->
+          <div class="p-5">
+            <h3 class="text-xl font-bold text-slate-800 mb-3">${report.name}</h3>
+            
+            <div class="space-y-2 text-sm text-slate-600 mb-4">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>${report.location}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>${new Date(report.date).toLocaleDateString('ar-EG')}</span>
+              </div>
+            </div>
+            
+            ${report.description ? `
+              <p class="text-slate-500 text-sm mb-4 line-clamp-2">${report.description}</p>
+            ` : ''}
+            
+            <hr class="border-slate-100 mb-4">
+            
+            <!-- Contact Info -->
+            <div class="space-y-2 text-sm">
+              <div class="flex items-center gap-2 text-slate-600">
+                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <span>${report.contactName}</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-600">
+                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+                <a href="tel:${report.contactPhone}" class="text-amber-600 hover:underline">${report.contactPhone}</a>
+              </div>
+              ${report.contactEmail ? `
+                <div class="flex items-center gap-2 text-slate-600">
+                  <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                  <a href="mailto:${report.contactEmail}" class="text-amber-600 hover:underline truncate">${report.contactEmail}</a>
+                </div>
+              ` : ''}
+            </div>
+            
+            <!-- Actions -->
+            <div class="flex gap-2 mt-4 pt-4 border-t border-slate-100">
+              <button onclick="editReport('${report.__backendId}')" 
+                      class="flex-1 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                تعديل
+              </button>
+              <button onclick="confirmDelete('${report.__backendId}')" 
+                      class="flex-1 py-2 rounded-lg bg-red-50 text-red-600 font-medium hover:bg-red-100 transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+                حذف
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Open Modal
+    function openModal(isEdit = false) {
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const submitText = document.getElementById('submit-text');
+      
+      title.textContent = isEdit ? 'تعديل البلاغ' : 'إضافة بلاغ جديد';
+      submitText.textContent = isEdit ? 'حفظ التعديلات' : 'إضافة البلاغ';
+      
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close Modal
+    function closeModal() {
+      const modal = document.getElementById('modal');
+      const form = document.getElementById('report-form');
+      const imagePreview = document.getElementById('image-preview');
+      
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      form.reset();
+      editingReport = null;
+      imageData = '';
+      imagePreview.innerHTML = `
+        <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+      `;
+    }
+
+    // Edit Report
+    function editReport(id) {
+      const report = reports.find(r => r.__backendId === id);
+      if (!report) return;
+      
+      editingReport = report;
+      
+      document.getElementById('report-id').value = id;
+      document.getElementById('item-name').value = report.name;
+      document.getElementById('item-category').value = report.category;
+      document.getElementById('item-location').value = report.location;
+      document.getElementById('item-date').value = report.date;
+      document.getElementById('item-description').value = report.description || '';
+      document.getElementById('contact-name').value = report.contactName;
+      document.getElementById('contact-phone').value = report.contactPhone;
+      document.getElementById('contact-email').value = report.contactEmail || '';
+      
+      document.querySelector(`input[name="status"][value="${report.status}"]`).checked = true;
+      
+      if (report.imageData) {
+        imageData = report.imageData;
+        document.getElementById('image-preview').innerHTML = `
+          <img src="${report.imageData}" alt="Preview" class="w-full h-full object-cover">
+        `;
+      }
+      
+      openModal(true);
+    }
+
+    // Confirm Delete
+    function confirmDelete(id) {
+      deletingReport = reports.find(r => r.__backendId === id);
+      document.getElementById('delete-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close Delete Modal
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      deletingReport = null;
+    }
+
+   // Delete Report (النظام الجديد)
+    async function deleteReport() {
+      if (!deletingReport) return;
+      
+      const spinner = document.getElementById('delete-spinner');
+      const btn = document.getElementById('confirm-delete');
+      
+      spinner.classList.remove('hidden');
+      btn.disabled = true;
+
+      try {
+        // حذف البلاغ من المصفوفة
+        reports = reports.filter(r => r.__backendId !== deletingReport.__backendId);
+        
+        // حفظ التعديل في ذاكرة المتصفح
+        localStorage.setItem('rad_reports', JSON.stringify(reports));
+        
+        // تحديث الشاشة
+        updateStats();
+        renderReports();
+        
+        showToast('تم حذف البلاغ بنجاح');
+        closeDeleteModal();
+      } catch (error) {
+        showToast('حدث خطأ أثناء الحذف', 'error');
+      } finally {
+        spinner.classList.add('hidden');
+        btn.disabled = false;
+      }
+    }
+  
+
+    // Handle Image Upload
+    document.getElementById('image-input').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      if (file.size > 500000) {
+        showToast('حجم الصورة كبير جداً (الحد الأقصى 500KB)', 'error');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        imageData = e.target.result;
+        document.getElementById('image-preview').innerHTML = `
+          <img src="${imageData}" alt="Preview" class="w-full h-full object-cover">
+        `;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Handle Form Submit
+    document.getElementById('report-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+           
+         if (!editingReport && reports.length >= 999) {
+        showToast('تم الوصول للحد الأقصى من البلاغات (999)', 'error');
+        return;
+      }
+      
+      const spinner = document.getElementById('submit-spinner');
+      const submitText = document.getElementById('submit-text');
+      const btn = document.getElementById('submit-btn');
+      
+      spinner.classList.remove('hidden');
+      submitText.textContent = 'جاري الحفظ...';
+      btn.disabled = true;
+      
+      const reportData = {
+        name: document.getElementById('item-name').value,
+        category: document.getElementById('item-category').value,
+        location: document.getElementById('item-location').value,
+        date: document.getElementById('item-date').value,
+        description: document.getElementById('item-description').value,
+        status: document.querySelector('input[name="status"]:checked').value,
+        contactName: document.getElementById('contact-name').value,
+        contactPhone: document.getElementById('contact-phone').value,
+        contactEmail: document.getElementById('contact-email').value,
+        imageData: imageData,
+        createdAt: editingReport ? editingReport.createdAt : new Date().toISOString()
+      };
+      
+       /*let result;
+      
+      if (editingReport) {
+        result = await window.dataSdk.update({
+          ...editingReport,
+          ...reportData
+        });
+      } else {
+        result = await window.dataSdk.create(reportData);
+      }
+      
+      spinner.classList.add('hidden');
+      submitText.textContent = editingReport ? 'حفظ التعديلات' : 'إضافة البلاغ';
+      btn.disabled = false;
+      
+      if (result.isOk) {
+        showToast(editingReport ? 'تم تحديث البلاغ بنجاح' : 'تمت إضافة البلاغ بنجاح');
+        closeModal();
+      } else {
+        showToast('حدث خطأ، يرجى المحاولة مرة أخرى', 'error');
+      } */
+     /* <-- ابدئي التهميش هنا
+      let result;
+      
+      if (editingReport) {
+        result = await window.dataSdk.update({
+          ...editingReport,
+          ...reportData
+        });
+      } else {
+        result = await window.dataSdk.create(reportData);
+      }
+      
+      spinner.classList.add('hidden');
+      submitText.textContent = editingReport ? 'حفظ التعديلات' : 'إضافة البلاغ';
+      btn.disabled = false;
+      
+      if (result.isOk) {
+        showToast(editingReport ? 'تم تحديث البلاغ بنجاح' : 'تمت إضافة البلاغ بنجاح');
+        closeModal();
+      } else {
+        showToast('حدث خطأ، يرجى المحاولة مرة أخرى', 'error');
+      }
+      */   
+     // منطق الحفظ الجديد في جهازك
+      if (editingReport) {
+        // لو بنعدل بلاغ قديم
+        const index = reports.findIndex(r => r.__backendId === editingReport.__backendId);
+        reports[index] = { ...reportData, __backendId: editingReport.__backendId };
+      } else {
+        // لو بنضيف بلاغ جديد خالص
+        const newReport = { 
+            ...reportData, 
+            __backendId: 'ID_' + Date.now() 
+        };
+        reports.push(newReport);
+      }
+      
+      // حفظ البيانات في المتصفح عشان متمسحش
+      localStorage.setItem('rad_reports', JSON.stringify(reports));
+      
+      // تحديث الشاشة فوراً بالأرقام والبطاقات الجديدة
+      updateStats();
+      renderReports();
+      
+      // إرجاع الزرار لشكلة الطبيعي وقفل النافذة
+      spinner.classList.add('hidden');
+      submitText.textContent = editingReport ? 'حفظ التعديلات' : 'إضافة البلاغ';
+      btn.disabled = false;
+      
+      showToast(editingReport ? 'تم تحديث البلاغ بنجاح' : 'تمت إضافة البلاغ بنجاح');
+      closeModal();
+    });
+
+    // Event Listeners
+    document.getElementById('add-report-btn').addEventListener('click', () => openModal());
+    document.getElementById('empty-add-btn').addEventListener('click', () => openModal());
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    document.getElementById('modal').querySelector('.modal-overlay').addEventListener('click', closeModal);
+    document.getElementById('cancel-delete').addEventListener('click', closeDeleteModal);
+    document.getElementById('delete-modal').querySelector('.modal-overlay').addEventListener('click', closeDeleteModal);
+    document.getElementById('confirm-delete').addEventListener('click', deleteReport);
+
+    // Search
+    document.getElementById('search-input').addEventListener('input', function(e) {
+      searchQuery = e.target.value;
+      renderReports();
+    });
+
+    // Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentFilter = this.dataset.filter;
+        renderReports();
+      });
+    });
+
+    // Category Buttons
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentCategory = this.dataset.category;
+        renderReports();
+      });
+    });
+
+    // Initial Render
+    updateStats();
+    renderReports();
+    // --- نظام القائمة الجانبية والصفحات (المطور) ---
+
+function toggleMenu() {
+    const menu = document.getElementById('sideMenu');
+    const overlay = document.getElementById('overlay');
+    const line1 = document.getElementById('line1');
+    const line2 = document.getElementById('line2');
+    const line3 = document.getElementById('line3');
+    
+    const isOpen = menu.classList.contains('translate-x-0');
+    
+    if (isOpen) {
+        // إغلاق القائمة
+        menu.classList.remove('translate-x-0');
+        menu.classList.add('-translate-x-full');
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        overlay.classList.remove('opacity-100', 'pointer-events-auto');
+        
+        // رجوع شكل الزرار (الشرطات) لطبيعته
+        line1.classList.remove('rotate-45', 'translate-y-2');
+        line2.classList.remove('opacity-0');
+        line3.classList.remove('-rotate-45', '-translate-y-2');
+    } else {
+        // فتح القائمة
+        menu.classList.remove('-translate-x-full');
+        menu.classList.add('translate-x-0');
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+        overlay.classList.add('opacity-100', 'pointer-events-auto');
+        
+        // تحويل شكل الزرار لعلامة X
+        line1.classList.add('rotate-45', 'translate-y-2');
+        line2.classList.add('opacity-0');
+        line3.classList.add('-rotate-45', '-translate-y-2');
+    }
+}
+
+function showPage(page) {
+    // 1. نقفل القائمة الجانبية عشان نشوف الصفحة
+    const menu = document.getElementById('sideMenu');
+    const overlay = document.getElementById('overlay');
+    menu.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    
+    // 2. إظهار الصفحة (من نحن أو تواصل معنا)
+    const pageEl = document.getElementById(page + 'Page');
+    const contentEl = document.getElementById(page + 'Content');
+    
+    if (pageEl) {
+        // بنشيل كل اللي بيخليها مخفية (hidden و opacity-0)
+        pageEl.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        pageEl.classList.add('opacity-100', 'pointer-events-auto');
+        
+        // حركة تكبير خفيفة للمحتوى (Animation)
+        if (contentEl) {
+            contentEl.classList.remove('scale-95');
+            contentEl.classList.add('scale-100');
+        }
+    }
+}
+
+function closePage(page) {
+    const pageEl = document.getElementById(page + 'Page');
+    const contentEl = document.getElementById(page + 'Content');
+    
+    if (pageEl) {
+        // نرجعها شفافة تاني
+        pageEl.classList.add('opacity-0', 'pointer-events-none');
+        pageEl.classList.remove('opacity-100', 'pointer-events-auto');
+        
+        if (contentEl) {
+            contentEl.classList.remove('scale-100');
+            contentEl.classList.add('scale-95');
+        }
+        
+        // بعد ما تختفي تماماً (300 ملي ثانية) بنعمل لها hidden عشان متغطيش على الصفحة الرئيسية
+        setTimeout(() => {
+            pageEl.classList.add('hidden');
+        }, 300);
+    }
+}
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d4abaac3247ee94',t:'MTc3MjIyNzI1OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+<style>
+    /* للمتصفحات التي تعمل بمحرك Chrome و Safari (مثل أغلب الموبايلات) */
+    #contactContent::-webkit-scrollbar,
+    #aboutContent::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    /* للمتصفحات الأخرى مثل Firefox و Edge */
+    .custom-scroll {
+        -ms-overflow-style: none !important;  /* IE and Edge */
+        scrollbar-width: none !important;  /* Firefox */
+    }
+</style>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyDH_Yr4ksVzG9u49BDgl06tI3ff6VepQP8",
+    authDomain: "rad-project-e2901.firebaseapp.com",
+    projectId: "rad-project-e2901",
+    storageBucket: "rad-project-e2901.firebasestorage.app",
+    messagingSenderId: "288989540297",
+    appId: "1:288989540297:web:e4628a1a04e22e91014218"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script>
+
+</body>
+</html>
